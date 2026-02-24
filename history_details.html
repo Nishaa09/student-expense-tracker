@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Details - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>Expense Details</h2>
+    <p class="text-muted">
+        {{ ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][month - 1] }} {{ year }}
+    </p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Total Spent:</strong> Rs.{{ "%.2f"|format(total) }}
+            </div>
+            <div class="col-md-6">
+                <strong>Number of Expenses:</strong> {{ expenses|length }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if expenses %}
+<div class="card">
+    <div class="card-header">
+        <h5>All Expenses</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                        <tr>
+                            <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ expense.category }}</td>
+                            <td>Rs.{{ "%.2f"|format(expense.amount) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center">
+    <h3>No Expenses This Month</h3>
+    <p>No expenses recorded for this month.</p>
+</div>
+{% endif %}
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('history') }}" class="btn btn-secondary me-2">Back to History</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History - {{ student.student_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-history"></i> Transaction History</h1>
+    <p>Complete record of all your financial activities</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-shopping-cart"></i> Expenses</h5>
+            </div>
+            <div class="card-body">
+                {% if expenses %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for expense in expenses %}
+                                <tr>
+                                    <td>{{ expense.date.strftime('%d %b %Y') }}</td>
+                                    <td>{{ expense.description }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            {% if expense.category == 'Food' %}🍔
+                                            {% elif expense.category == 'Transport' %}🚗
+                                            {% elif expense.category == 'Shopping' %}🛍️
+                                            {% elif expense.category == 'Entertainment' %}🎮
+                                            {% elif expense.category == 'Education' %}📚
+                                            {% elif expense.category == 'Health' %}💊
+                                            {% else %}📦
+                                            {% endif %}
+                                            {{ expense.category }}
+                                        </span>
+                                    </td>
+                                    <td class="text-danger">-Rs.{{ "%.0f"|format(expense.amount) }}</td>
+                                    <td>
+                                        {% if expense.is_need %}
+                                        <span class="badge bg-success">Need</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Want</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No expenses recorded yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-life-ring"></i> Emergency Top-ups</h5>
+            </div>
+            <div class="card-body">
+                {% if topups %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for topup in topups %}
+                                <tr>
+                                    <td>{{ topup.date.strftime('%d %b %Y') }}</td>
+                                    <td class="text-success">+Rs.{{ "%.0f"|format(topup.amount) }}</td>
+                                    <td>{{ topup.reason }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No emergency top-ups requested</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Card -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5><i class="fas fa-calculator"></i> Financial Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="metric-value text-primary-gradient">
+                        Rs.{{ "%.0f"|format(student.initial_allowance) }}
+                    </div>
+                    <div class="metric-label">Initial Allowance</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="metric-value text-danger-gradient">
+                        Rs.{{ "%.0f"|format(total_spent) }}
+                    </div>
+                    <div class="metric-label">Total Expenses</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="metric-value text-success-gradient">
+                        Rs.{{ "%.0f"|format(topup_total) }}
+                    </div>
+                    <div class="metric-label">Total Top-ups</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="metric-value text-warning-gradient">
+                        Rs.{{ "%.0f"|format(student.current_balance) }}
+                    </div>
+                    <div class="metric-label">Current Balance</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+{% endblock %}
